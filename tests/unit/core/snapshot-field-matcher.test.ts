@@ -463,4 +463,46 @@ describe('new field matcher patterns (salary, education, notice, work location)'
     expect(actions).toHaveLength(0)
     expect(unmatchedFields).toContain('Desired Salary')
   })
+
+  // Regression: the salary pattern used to treat "desired / expected / current /
+  // minimum" as standalone triggers (the salary noun group was optional), so
+  // unrelated labels such as "Current employer" or "Expected start date" were
+  // getting the user's salary number typed into them.
+  it.each([
+    'Current employer',
+    'Current company',
+    'Current title',
+    'Current position',
+    'Current address',
+    'Expected start date',
+    'Desired start date',
+    'Minimum age',
+    'Minimum GPA'
+  ])('does not match salary for unrelated label: %s', (label) => {
+    const snap = `- textbox "${label}" [ref=x]:`
+    const { actions } = matchSnapshotToProfile(
+      snap,
+      profile({ salaryMin: 150000, salaryCurrency: 'USD' })
+    )
+    const salaryAction = actions.find((a) => (a as any).text?.includes('150,000'))
+    expect(salaryAction).toBeUndefined()
+  })
+
+  it.each([
+    ['Salary', '100,000'],
+    ['Annual salary', '100,000'],
+    ['Base salary', '100,000'],
+    ['Total compensation', '100,000'],
+    ['Expected compensation', '100,000'],
+    ['Minimum salary', '100,000'],
+    ['Pay expectation', '100,000']
+  ])('still matches salary for legitimate label: %s', (label, expectedContains) => {
+    const snap = `- textbox "${label}" [ref=s]:`
+    const { actions } = matchSnapshotToProfile(
+      snap,
+      profile({ salaryMin: 100000, salaryCurrency: 'USD' })
+    )
+    expect(actions).toHaveLength(1)
+    expect((actions[0] as any).text).toContain(expectedContains)
+  })
 })

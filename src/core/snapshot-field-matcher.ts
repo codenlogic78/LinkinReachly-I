@@ -233,7 +233,11 @@ const TEXT_FIELD_PATTERNS: FieldPatternEntry[] = [
   { pattern: /\bat\s+least\s+18\b|\bover\s+18\b|\b18\s+years\s+of\s+age\b/i, profileKey: 'over18' },
 
   // --- Salary / compensation ---
-  { pattern: /\b(?:desired|expected|current|minimum|salary)\s*(?:salary|compensation|pay|wage|range)?\b|\b(?:compensation|pay)\s*(?:expectation|requirement|range)?\b|\b(?:salary)\b/i, profileKey: 'salaryMin',
+  // Must mention a compensation noun (salary / compensation / pay / wage / comp).
+  // Qualifiers like "current", "expected", "desired", "minimum" are only allowed
+  // when followed by one of those nouns — otherwise labels such as "Current employer",
+  // "Expected start date", or "Minimum GPA" would incorrectly receive the salary value.
+  { pattern: /\b(?:(?:desired|expected|current|minimum|target|annual|base|total)\s+)?(?:salary|compensation|wage|comp)\b|\bpay\s+(?:expectation|requirement|range|rate)\b|\b(?:compensation|salary|pay)\s+(?:expectation|requirement|range)\b/i, profileKey: 'salaryMin',
     transformer: (p) => {
       if (p.salaryMin != null) {
         const currency = p.salaryCurrency || 'USD'

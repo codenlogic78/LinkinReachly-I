@@ -42,8 +42,11 @@ export const ATS_SNAPSHOTS = {
 - button "Upload File" [ref=uf1]:
 - textbox "Additional information" [ref=e9]:
 - button "Submit application" [ref=s1]:`,
-    expectedMatches: ['e1', 'e2', 'e3', 'e4', 'e5', 'e6', 'e7', 'e8'],
-    expectedUnmatched: ['Additional information']
+    // "Current company" (e4) is intentionally not matched: the profile has no
+    // current-company field, and the old buggy salary regex used to fill it
+    // with the user's salary. See snapshot-field-matcher salary regression tests.
+    expectedMatches: ['e1', 'e2', 'e3', 'e5', 'e6', 'e7', 'e8'],
+    expectedUnmatched: ['Current company', 'Additional information']
   },
 
   ashby: {
@@ -64,9 +67,11 @@ export const ATS_SNAPSHOTS = {
 - button "Yes" [ref=y2]:
 - button "No" [ref=n2]:
 - button "Submit Application" [ref=s1]:`,
-    expectedMatches: ['e1', 'e2', 'e3', 'e4', 'e5'],
+    // "Current company" (e5) is intentionally not matched for the same reason
+    // as the lever fixture above.
+    expectedMatches: ['e1', 'e2', 'e3', 'e4'],
     expectedClickMatches: ['y1', 'n2'],
-    expectedUnmatched: [] as string[]
+    expectedUnmatched: ['Current company'] as string[]
   },
 
   workday: {
